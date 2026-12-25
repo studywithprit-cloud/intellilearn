@@ -5,27 +5,44 @@ import './App.css'
 const storageKey = 'intellilearn:binary-search:v1'
 const topics = ['Read', 'Walk through', 'Check understanding']
 const values = [3, 8, 12, 17, 23, 31, 42]
-const trace = [
-  { low: 0, high: 6, mid: 3, detail: '17 is smaller than 23. Keep the values to its right.' },
-  { low: 4, high: 6, mid: 5, detail: '31 is larger than 23. Keep the values to its left.' },
-  { low: 4, high: 4, mid: 4, detail: '23 matches the target. The search returns index 4.' },
-]
+const targets = [...values, 20]
+function traceFor(target: number) {
+  const steps = []
+  let low = 0
+  let high = values.length - 1
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2)
+    const value = values[mid]
+    const right = value < target
+    const end = right ? mid + 1 > high : mid - 1 < low
+    const detail = value === target
+      ? target + ' matches at index ' + mid + '.'
+      : value + (right ? ' is smaller than ' : ' is larger than ') + target +
+        (end ? '. No values remain. The target is absent.' : right ? '. Keep the right half.' : '. Keep the left half.')
+    steps.push({ low, high, mid, detail })
+    if (value === target) break
+    if (right) low = mid + 1
+    else high = mid - 1
+  }
+  return steps
+}
 const answers = [
   { label: 'Keep the left half', feedback: 'A larger target cannot be to the left of a smaller midpoint in a sorted list.' },
   { label: 'Keep the right half', feedback: 'Correct. In ascending order, a larger target can only be to the right of the midpoint.' },
   { label: 'Start again from the first item', feedback: 'The midpoint comparison already rules out part of the list. Use that information.' },
 ]
 
-type Progress = { stage: number; step: number; passed: boolean }
+type Progress = { target?: number; stage: number; step: number; passed: boolean }
 const initial: Progress = { stage: 0, step: 0, passed: false }
 
 function restoreProgress(): Progress {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
+    const target = targets.includes(saved?.target) ? saved.target : 23
     if (saved && Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage < topics.length &&
-      Number.isInteger(saved.step) && saved.step >= 0 && saved.step < trace.length &&
+      Number.isInteger(saved.step) && saved.step >= 0 && saved.step < traceFor(target).length &&
       typeof saved.passed === 'boolean') {
-      return { stage: saved.stage, step: saved.step, passed: saved.passed }
+      return { target, stage: saved.stage, step: saved.step, passed: saved.passed }
     }
   } catch {
     // The lesson also works with storage disabled or stale data.
@@ -41,6 +58,8 @@ export default function App() {
   const heading = useRef<HTMLHeadingElement>(null)
   const focusHeading = useRef(false)
   const { stage, step, passed } = progress
+  const target = progress.target ?? 23
+  const trace = traceFor(target)
   const segment = trace[step]
 
   useEffect(() => {
@@ -104,7 +123,10 @@ export default function App() {
         )}
         {stage === 1 && (
           <>
-            <p>Find <strong>23</strong> in the sorted list. The outlined cell is the current midpoint.</p>
+            <label>Search target <select value={target} onChange={e => update({ ...progress, target: Number(e.target.value), step: 0 })}>
+              {targets.map(n => <option key={n} value={n}>{n}</option>)}
+            </select></label>
+            <p>Find <strong>{target}</strong> in the sorted list. The outlined cell is the current midpoint.</p>
             <ol className="values" aria-label="Sorted values">
               {values.map((value, index) => (
                 <li key={value} className={index === segment.mid ? 'mid' : index < segment.low || index > segment.high ? 'excluded' : ''}>

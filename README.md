@@ -20,7 +20,7 @@ npm run dev
 
 ## What to check
 
-Read the lesson, step through a search and revisit the page to inspect saved progress. Test again in a fresh browser profile.
+Choose 17 for a one-step match, 3 and 42 for the endpoints, or 20 for a missing value. Refresh midway to check that the selected target and step survive. Test again in a fresh browser profile.
 
 ## Verification
 
