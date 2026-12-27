@@ -34,3 +34,7 @@ npm run build
 ## Scope and limitations
 
 Keep credentials out of browser code. The older files outside `vite-project/` need separate review before publishing.
+
+## Restart the search walkthrough without losing quiz progress
+
+Choose Restart search after advancing through the example to replay the same target from the beginning.

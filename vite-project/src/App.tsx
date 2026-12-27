@@ -135,6 +135,8 @@ export default function App() {
                 </li>
               ))}
             </ol>
+            <button type="button" className="secondary" disabled={!step}
+              onClick={() => update({ ...progress, step: 0 })}>Restart search</button>
             <p role="status">Check {step + 1} of {trace.length}. {segment.detail}</p>
             <div className="actions">
               <button type="button" className="secondary" onClick={() => step === 0 ? goTo(0) : update({ ...progress, step: step - 1 })}>Back</button>
